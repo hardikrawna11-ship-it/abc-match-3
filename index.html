@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ABC Match 3</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #f5f1df;
+  color: #30452f;
+  display: flex;
+  justify-content: center;
+}
+
+.game {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  padding: 14px 12px 18px;
+  background:
+    radial-gradient(circle at top left, #dfeecf 0 12%, transparent 35%),
+    #f8f4e5;
+}
+
+/* TOP BAR */
+.top {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 7px;
+  align-items: center;
+}
+
+.info {
+  background: #fff8df;
+  border: 1px solid #ded4ad;
+  border-radius: 16px;
+  padding: 8px 5px;
+  text-align: center;
+  box-shadow: 0 3px 8px rgba(60,70,40,.08);
+}
+
+.info small {
+  display: block;
+  font-size: 11px;
+  color: #68725e;
+}
+
+.info strong {
+  font-size: 17px;
+}
+
+.pause {
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff8df;
+  font-size: 20px;
+  color: #30452f;
+}
+
+/* TITLE */
+.title {
+  text-align: center;
+  margin: 13px 0 8px;
+}
+
+.title h1 {
+  margin: 0;
+  font-size: 27px;
+  color: #496c35;
+}
+
+.title p {
+  margin: 3px 0;
+  font-size: 13px;
+  color: #78806c;
+}
+
+/* GOAL */
+.goal {
+  background: #fff9e8;
+  border-radius: 17px;
+  border: 1px solid #ddd3af;
+  padding: 10px 13px;
+  margin-bottom: 10px;
+}
+
+.goal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress {
+  height: 8px;
+  background: #e5dfc8;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 7px;
+}
+
+.progress div {
+  height: 100%;
+  width: 0%;
+  background: #7eaa55;
+  transition: width .3s;
+}
+
+/* BOARD */
+.board {
+  width: 100%;
+  aspect-ratio: 6 / 8;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  padding: 7px;
+  background: #dfe9d2;
+  border: 2px solid #c8d3b9;
+  border-radius: 20px;
+  box-shadow: inset 0 2px 8px rgba(40,60,30,.08);
+  touch-action: none;
+}
+
+.tile {
+  border: 0;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: clamp(20px, 6vw, 29px);
+  color: #263526;
+  box-shadow:
+    inset 0 2px 2px rgba(255,255,255,.6),
+    0 3px 5px rgba(50,60,40,.15);
+  transition: transform .15s, opacity .15s;
+}
+
+.tile:active {
+  transform: scale(.9);
+}
+
+.selected {
+  transform: scale(1.08);
+  outline: 3px solid #547d3d;
+  z-index: 2;
+}
+
+/* SOFT TILE COLORS */
+.c0 { background:#f5c95c; }
+.c1 { background:#77b9df; }
+.c2 { background:#c59cdd; }
+.c3 { background:#a8d47f; }
+.c4 { background:#f29a73; }
+.c5 { background:#79c8b7; }
+.c6 { background:#ef8e9c; }
+.c7 { background:#f2b56b; }
+
+/* BOTTOM CONTROLS */
+.controls {
+  display: grid;
+  grid-template-columns: 72px 1fr 72px;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.control {
+  min-height: 58px;
+  border: 1px solid #d6cba8;
+  border-radius: 18px;
+  background: #fff8df;
+  color: #30452f;
+  font-weight: bold;
+  font-size: 13px;
+  box-shadow: 0 3px 8px rgba(60,70,40,.08);
+}
+
+.play {
+  background: #6f9f47;
+  color: white;
+  border: none;
+  font-size: 19px;
+}
+
+.hint {
+  margin-top: 9px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #d6cba8;
+  border-radius: 15px;
+  background: #fff8df;
+  color: #526348;
+  font-weight: bold;
+}
+
+/* MESSAGE */
+.message {
+  text-align: center;
+  min-height: 25px;
+  padding-top: 7px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* OVERLAY */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30,45,25,.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  z-index: 10;
+}
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  background: #fff9e8;
+  border-radius: 25px;
+  padding: 30px 20px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,.2);
+}
+
+.card h2 {
+  font-size: 30px;
+  margin: 5px 0 10px;
+  color: #496c35;
+}
+
+.card p {
+  color: #68725e;
+}
+
+.card button {
+  width: 100%;
+  min-height: 55px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 17px;
+  background: #6f9f47;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+@media (max-width:360px) {
+  .game { padding: 10px 8px; }
+  .board { gap: 3px; padding: 5px; }
+  .tile { border-radius: 9px; }
+  .controls { grid-template-columns: 62px 1fr 62px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <div class="top">
+    <div class="info">
+      <small>⭐ SCORE</small>
+      <strong id="score">0</strong>
+    </div>
+
+    <div class="info">
+      <small>LEVEL</small>
+      <strong id="level">1</strong>
+    </div>
+
+    <div class="info">
+      <small>❤️ LIVES</small>
+      <strong id="lives">3</strong>
+    </div>
+
+    <button class="pause" onclick="pauseGame()">Ⅱ</button>
+  </div>
+
+  <div class="title">
+    <h1>ABC Match 3</h1>
+    <p>Learn • Match • Grow</p>
+  </div>
+
+  <div class="goal">
+    <div class="goal-row">
+      <strong>🎯 Goal: Match 3+</strong>
+      <span id="goalText">0 / 10</span>
+    </div>
+    <div class="progress">
+      <div id="progress"></div>
+    </div>
+  </div>
+
+  <div id="board" class="board"></div>
+
+  <div class="message" id="message">
+    Tap two adjacent letters to swap.
+  </div>
+
+  <div class="controls">
+    <button class="control" onclick="newGame()">🏠<br>Home</button>
+
+    <button class="control play" onclick="startGame()">
+      ▶ PLAY
+    </button>
+
+    <button class="control" onclick="newGame()">↻<br>Restart</button>
+  </div>
+
+  <button class="hint" onclick="showHint()">💡 Hint</button>
+
+</div>
+
+<div id="overlay" class="overlay">
+  <div class="card">
+    <h2 id="overlayTitle">ABC Match 3</h2>
+    <p id="overlayText"></p>
+    <button onclick="closeOverlay()">Continue</button>
+  </div>
+</div>
+
+<script>
+
+const letters = "ABCDEFGH";
+const colors = 8;
+
+let board = [];
+let selected = null;
+let score = 0;
+let lives = 3;
+let level = 1;
+let matches = 0;
+let target = 10;
+let moves = 0;
+let playing = false;
+
+const boardEl = document.getElementById("board");
+
+function randomLetter() {
+  return letters[Math.floor(Math.random() * letters.length)];
+}
+
+function createBoard() {
+  board = [];
+
+  for (let r = 0; r < 8; r++) {
+    board[r] = [];
+
+    for (let c = 0; c < 6; c++) {
+      let letter;
+
+      do {
+        letter = randomLetter();
+      } while (
+        (c >= 2 &&
+         board[r][c-1] === letter &&
+         board[r][c-2] === letter) ||
+        (r >= 2 &&
+         board[r-1][c] === letter &&
+         board[r-2][c] === letter)
+      );
+
+      board[r][c] = letter;
+    }
+  }
+
+  render();
+}
+
+function colorClass(letter) {
+  return "c" + (letters.indexOf(letter) % colors);
+}
+
+function render() {
+  boardEl.innerHTML = "";
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 6; c++) {
+
+      const tile = document.createElement("button");
+
+      tile.className =
+        "tile " +
+        colorClass(board[r][c]) +
+        (selected &&
+         selected.r === r &&
+         selected.c === c
+          ? " selected" : "");
+
+      tile.textContent = board[r][c];
+
+      tile.onclick = () => tileClick(r,c);
+
+      boardEl.appendChild(tile);
+    }
+  }
+}
+
+function tileClick(r,c) {
+
+  if (!playing) {
+    showMessage("Press PLAY to start the game.");
+    return;
+  }
+
+  if (!selected) {
+    selected = {r,c};
+    render();
+    return;
+  }
+
+  if (selected.r === r && selected.c === c) {
+    selected = null;
+    render();
+    return;
+  }
+
+  if (isAdjacent(selected.r, selected.c, r, c)) {
+
+    swap(selected.r, selected.c, r, c);
+
+    const found = findMatches();
+
+    if (found.length > 0) {
+
+      moves++;
+
+      removeMatches(found);
+
+    } else {
+
+      swap(selected.r, selected.c, r, c);
+
+      lives--;
+
+      showMessage("No match! ❤️ -1 life");
+
+      if (lives <= 0) {
+        loseGame();
+      }
+    }
+
+    selected = null;
+    render();
+
+  } else {
+
+    selected = {r,c};
+    render();
+  }
+}
+
+function isAdjacent(r1,c1,r2,c2) {
+  return Math.abs(r1-r2) + Math.abs(c1-c2) === 1;
+}
+
+function swap(r1,c1,r2,c2) {
+  const temp = board[r1][c1];
+  board[r1][c1] = board[r2][c2];
+  board[r2][c2] = temp;
+}
+
+function findMatches() {
+
+  const found = new Set();
+
+  // Horizontal
+  for (let r=0;r<8;r++) {
+
+    for (let c=0;c<4;c++) {
+
+      const l = board[r][c];
+
+      if (
+        l &&
+        l === board[r][c+1] &&
+        l === board[r][c+2]
+      ) {
+
+        found.add(r+","+c);
+        found.add(r+","+(c+1));
+        found.add(r+","+(c+2));
+
+        if (c+3<6 && l===board[r][c+3])
+          found.add(r+","+(c+3));
+      }
+    }
+  }
+
+  // Vertical
+  for (let r=0;r<6;r++) {
+
+    for (let c=0;c<6;c++) {
+
+      const l = board[r][c];
+
+      if (
+        l &&
+        l === board[r+1][c] &&
+        l === board[r+2][c]
+      ) {
+
+        found.add(r+","+c);
+        found.add((r+1)+","+c);
+        found.add((r+2)+","+c);
+
+        if (
